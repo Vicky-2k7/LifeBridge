@@ -15,3 +15,8 @@ The examples are fictional. Save on device uses IndexedDB. Restore recalculates 
 ## Browser checks
 
 Install Python Playwright, run `python -m playwright install chromium`, then `python test.py`. To use another Chromium binary, set CHROME. The test exercises the local core at 375 and 1280 pixels. External services require separate testing.
+
+## Review portability
+Save on device, then use Backup JSON on a saved review. Import on another device using the file chooser under Saved reviews. Only the two core inputs are included. Results are recalculated. No API responses, publication keys or supplemental controls are transferred. Treat exports as private. Deleting a local record does not remove downloads.
+
+HR wording triage compares sets of English words with twelve short examples by cosine similarity. Low scores and near ties abstain. It cannot establish insurance status or identify every uncertainty. No text is uploaded or saved.

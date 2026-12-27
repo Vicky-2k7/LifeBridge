@@ -65,6 +65,7 @@ with sync_playwright() as pw:
    click('Quick draft');expect('On-device AI')
    p.evaluate("void (window.Worker=class {postMessage(){this.onmessage({data:{text:this.once?'Could you verify the final day of my previous cover and first day of my new cover in writing?':'Sorry, unable to generate a response.'}});this.once=true} terminate(){}})")
    click('Generate with free AI');expect('AI suggestion withheld')
+   assert not p.get_by_text('Cancel generation',exact=True).is_visible()
    click('Generate with free AI');expect('Free AI · SmolLM2');expect('AI draft ready')
    click('Save encrypted copy');expect('Saved. Copy')
    a.fill('');click('Restore cloud copy');expect('Cloud copy restored')

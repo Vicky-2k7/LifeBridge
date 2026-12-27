@@ -1,0 +1,48 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>LifeBridge</title><style>body{font:18px/1.5 system-ui;color:#122539;background:#f4f6fa;max-width:630px;margin:6% auto;padding:18px}input,button,output{font:inherit;display:block;padding:12px;border:1px solid #647480;border-radius:9px;margin:8px 0 20px;max-width:90%}output{background:#074e51;color:white}h1{line-height:1.12}</style><b>LifeBridge / EMPLOYER COVER CHECK</b><h1>Compare employer cover dates</h1><p>Only use confirmed dates. Personal insurance may continue. This example cannot determine eligibility or recommend a purchase.</p><label>Last day covered<input type=date value="2027-06-30"></label><label>First day of next cover<input type=date value="2027-08-01"></label><output aria-live="polite"></output><button>Reset</button><button onclick="print()">Print summary</button><small>Illustrative values. This check does not establish insurance status. Runs locally without uploads.</small><script>let el=[...document.querySelectorAll('input')];function solve(a,b){if(!a||!b)return 'Ask HR for the last covered day and the next effective date in writing.'
+let diff=(Date.parse(b)-Date.parse(a))/86400000-1
+const fmt=d=>new Date(d).toISOString().slice(0,10)
+if(diff>0)return diff+' day(s) between these employer plans, from '+fmt(Date.parse(a)+86400000)+' through '+fmt(Date.parse(b)-86400000)+'. Ask HR about continuation options and confirm all dates.'
+return diff===0?'Adjacent dates. No intervening calendar day. Confirm terms with HR.':'The new plan starts on or before the last covered day. Check overlapping terms with HR.'}function show(){document.querySelector('output').textContent=solve(...el.map(x=>x.value.trim()))}document.oninput=show;document.querySelector('button').onclick=()=>{el.forEach(x=>x.value=x.defaultValue);show()};show()</script><style>.work{padding:22px;background:white;color:#152d44;margin:24px 0;border:1px solid #cddde0;border-radius:16px;overflow-wrap:anywhere}.work h2{font-size:22px;margin:14px 0 8px}.work p{font-size:16px;white-space:pre-line}.work button,.work a{display:inline-block;margin:8px 10px 8px 0;font-size:16px}.work a{color:#005651}.work input,.work textarea{display:block;max-width:100%;width:100%;box-sizing:border-box}.work button:disabled{opacity:.55}.work [hidden]{display:none}.work [role=status]{color:#85370d}.work span{display:block;margin-top:12px}</style><script>;(()=>{
+const by=id=>document.getElementById(id),make=(tag,text)=>{let x=document.createElement(tag);x.textContent=text;return x}
+const dates=[...document.querySelectorAll('input[type=date]')],life=dates.length>0
+const fields=life?dates:[a,b],result=document.querySelector('output')
+const snap=()=>fields.map(x=>x.value),render=()=>fields[0].dispatchEvent(new Event('input',{bubbles:true}))
+const card=make('article','')
+card.className='work';document.body.append(card)
+const add=x=>(card.append(x),x),heading=t=>add(make('h2',t)),note=t=>add(make('p',t)),button=(t,fn)=>{let el=add(make('button',t));el.onclick=async()=>{el.disabled=true;try{await fn()}catch(e){notice.textContent='Action failed. Check the input or connection and try again.'}finally{el.disabled=false}};return el}
+const field=(labelText,val='')=>{let lab=add(make('label',labelText)),el=make('input','');el.value=val;lab.append(el);return el}
+const notice=add(make('div',''));notice.setAttribute('role','status')
+card.addEventListener('input',e=>e.stopPropagation())
+const api=async(url,opts)=>{let r=await fetch(url,opts);if(!r.ok)throw Error(String(r.status));return r.json()}
+const external=(label,url)=>{let link=add(make('a',label));link.href=url;link.target='_blank';link.rel='noopener noreferrer';return link}
+
+heading('Ask your benefits team')
+note('Create an email draft to verify the effective dates. Your mail app opens only when you select the link.')
+const mail=external('Draft an HR question','mailto:')
+function update(){let [start,end]=snap();mail.href='mailto:?subject=Confirm%20group%20cover%20dates&body='+encodeURIComponent('Please confirm the last covered day '+(start||'(unknown)')+' and the effective date of the next plan '+(end||'(unknown)')+' in writing. Are there exclusions or continuation options?')}
+document.addEventListener('input',update);document.addEventListener('click',update);update()
+external('SBI Life policy example · section on exit','https://www.sbilife.co.in/documents/d/sbil/sbi-life-group-cover-shield-policy-document#page=3')
+
+heading('Saved reviews')
+note('Save on this browser only. Anyone using this browser profile can open saved inputs. Avoid sensitive data on shared devices.')
+let db
+const list=add(make('div','')),save=button('Save on device',async()=>{if(!db)return
+let record={date:Date.now(),values:snap(),summary:result.innerText}
+let tx=db.transaction('reviews','readwrite');tx.objectStore('reviews').add(record);tx.oncomplete=refresh;tx.onabort=()=>notice.textContent='Save failed. Check storage space.'})
+save.disabled=true
+function refresh(){
+ let q=db.transaction('reviews').objectStore('reviews').getAll()
+ q.onsuccess=()=>{list.replaceChildren();for(let entry of q.result.reverse()){
+ let line=make('div',''),load=make('button','Restore'),remove=make('button','Delete')
+ line.append(make('span',new Date(entry.date).toLocaleString()+' · '+entry.summary.slice(0,62)),load,remove)
+ load.onclick=()=>{fields.forEach((el,i)=>el.value=entry.values[i]);render();notice.textContent='Inputs restored and recalculated. Verify any previous decision again.'}
+ remove.onclick=()=>{let tx=db.transaction('reviews','readwrite');tx.objectStore('reviews').delete(entry.date);tx.oncomplete=refresh}
+ list.append(line)
+ }}
+}
+try{let req=indexedDB.open(document.title+'-history',1)
+req.onupgradeneeded=()=>req.result.createObjectStore('reviews',{keyPath:'date'})
+req.onsuccess=()=>{db=req.result;save.disabled=false;refresh()}
+req.onerror=()=>notice.textContent='Device storage unavailable. You can still run a review.'}catch{save.disabled=true}
+})()
+</script></html>
